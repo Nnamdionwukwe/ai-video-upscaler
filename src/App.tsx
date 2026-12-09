@@ -10,9 +10,8 @@ import {
 } from "lucide-react";
 import "./App.css";
 
-// 🔴 REPLACE THIS WITH YOUR COOLIFY URLconst
 const API_BASE_URL =
-  "https://vucoth7nfnjt5no2tjsl7zwq.157.90.20.7.sslip.io/api/video";
+  "https://stronger-merger-volunteers-networking.trycloudflare.com/api/video";
 
 const RESOLUTIONS = ["480p", "720p", "1080p", "2k", "4k"] as const;
 
