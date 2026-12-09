@@ -10,8 +10,7 @@ import {
 } from "lucide-react";
 import "./App.css";
 
-const API_BASE_URL =
-  "https://stronger-merger-volunteers-networking.trycloudflare.com/api/video";
+const API_BASE_URL = "https://ai-video-api.duckdns.org/api/video";
 
 const RESOLUTIONS = ["480p", "720p", "1080p", "2k", "4k"] as const;
 
