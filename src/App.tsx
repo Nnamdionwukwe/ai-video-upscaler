@@ -62,8 +62,22 @@ function App() {
       const newJobId = response.data.jobId;
       setJobId(newJobId);
       pollStatus(newJobId);
-    } catch (err) {
-      setError("Failed to upload video. Please try again.");
+    } catch (err: any) {
+      console.error("UPLOAD ERROR DETAILS:", err);
+
+      let errorMsg = "Failed to upload video.";
+      if (err.response) {
+        // The server responded with a status code outside the 2xx range
+        errorMsg = `Server error: ${err.response.status} - ${JSON.stringify(err.response.data)}`;
+      } else if (err.request) {
+        // The request was made but no response was received (CORS or Network issue)
+        errorMsg =
+          "Network/CORS Error: The server did not respond. Check if the backend is running and CORS is enabled.";
+      } else {
+        errorMsg = `Error: ${err.message}`;
+      }
+
+      setError(errorMsg);
       setIsUploading(false);
     }
   };
