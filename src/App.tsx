@@ -11,14 +11,13 @@ import {
 import "./App.css";
 
 const API_BASE_URL = "https://ai-video-api.duckdns.org/api/video";
-
 const RESOLUTIONS = ["480p", "720p", "1080p", "2k", "4k"] as const;
 
 function App() {
   const [file, setFile] = useState<File | null>(null);
   const [resolution, setResolution] =
     useState<(typeof RESOLUTIONS)[number]>("1080p");
-  const [bitrate, setBitrate] = useState(20); // Mbps
+  const [bitrate, setBitrate] = useState(20);
   const [isUploading, setIsUploading] = useState(false);
   const [progress, setProgress] = useState(0);
   const [_, setJobId] = useState<string | null>(null);
@@ -39,14 +38,11 @@ function App() {
 
   const handleUpload = async () => {
     if (!file) return;
-
     setIsUploading(true);
     setError(null);
 
     const formData = new FormData();
     formData.append("video", file);
-    // Backend currently accepts '1080p', '2k', '4k'
-    // We map 480p/720p to 1080p for the backend logic we wrote earlier
     const backendResolution = ["2k", "4k"].includes(resolution)
       ? resolution
       : "1080p";
@@ -56,25 +52,19 @@ function App() {
       const response = await axios.post(`${API_BASE_URL}/upload`, formData, {
         headers: { "Content-Type": "multipart/form-data" },
       });
-
       const newJobId = response.data.jobId;
       setJobId(newJobId);
       pollStatus(newJobId);
     } catch (err: any) {
       console.error("UPLOAD ERROR DETAILS:", err);
-
       let errorMsg = "Failed to upload video.";
       if (err.response) {
-        // The server responded with a status code outside the 2xx range
         errorMsg = `Server error: ${err.response.status} - ${JSON.stringify(err.response.data)}`;
       } else if (err.request) {
-        // The request was made but no response was received (CORS or Network issue)
-        errorMsg =
-          "Network/CORS Error: The server did not respond. Check if the backend is running and CORS is enabled.";
+        errorMsg = "Network/CORS Error: The server did not respond.";
       } else {
         errorMsg = `Error: ${err.message}`;
       }
-
       setError(errorMsg);
       setIsUploading(false);
     }
@@ -85,7 +75,6 @@ function App() {
       try {
         const response = await axios.get(`${API_BASE_URL}/status/${id}`);
         const { status, progress, downloadUrl, errorMessage } = response.data;
-
         setProgress(progress);
 
         if (status === "completed") {
@@ -109,10 +98,9 @@ function App() {
 
   return (
     <div className="app-container">
-      {/* Header */}
       <header className="header">
         <div className="logo">
-          <MonitorPlay size={28} className="logo-icon" />
+          <MonitorPlay size={24} className="logo-icon" />
           <span>AI Video Converter</span>
         </div>
         {downloadUrl && (
@@ -120,22 +108,21 @@ function App() {
             href={downloadUrl}
             target="_blank"
             rel="noreferrer"
-            className="export-btn success"
+            className="export-btn success download-header-btn"
           >
-            <Download size={18} /> Download
+            <Download size={16} /> Download
           </a>
         )}
       </header>
 
       <main className="main-content">
-        {/* Left Side: Video Preview / Upload Area */}
         <div className="preview-section">
           {!file ? (
             <div
               className="upload-dropzone"
               onClick={() => fileInputRef.current?.click()}
             >
-              <UploadCloud size={48} className="upload-icon" />
+              <UploadCloud size={40} className="upload-icon" />
               <h3>Click to upload video</h3>
               <p>MP4, MOV, or WebM up to 500MB</p>
               <input
@@ -163,14 +150,12 @@ function App() {
           )}
         </div>
 
-        {/* Right Side: Settings Panel */}
         <div className="settings-panel">
           <div className="settings-header">
             <Settings2 size={20} />
             <h2>Export Settings</h2>
           </div>
 
-          {/* Resolution */}
           <div className="setting-group">
             <div className="setting-label">
               <span>Resolution</span>
@@ -195,7 +180,6 @@ function App() {
             </div>
           </div>
 
-          {/* Bitrate */}
           <div className="setting-group">
             <div className="setting-label">
               <span>Bitrate (Mbps)</span>
@@ -218,7 +202,6 @@ function App() {
             </div>
           </div>
 
-          {/* AI Toggle (Mockup for now) */}
           <div className="setting-group ai-toggle">
             <div className="toggle-text">
               <Sparkles size={16} className="ai-icon" />
@@ -230,7 +213,6 @@ function App() {
             </label>
           </div>
 
-          {/* Action Buttons */}
           <div className="action-area">
             {error && <div className="error-message">{error}</div>}
 
